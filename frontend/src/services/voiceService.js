@@ -7,7 +7,8 @@
  */
 
 export function getRecognitionLocale(language) {
-  if (language === "hi") return "hi-IN";
+  // Chrome/Android hi-IN handles both Hindi and Romanized Hinglish code-mixing naturally
+  if (language === "hi" || language === "hinglish") return "hi-IN";
   return "en-IN";
 }
 
@@ -24,6 +25,17 @@ class WebSpeechVoiceProvider {
     this.mediaStream = null;
     this.audioChunks = [];
     this.activeMode = null; // "web-speech" | "media-recorder" | null
+    this._prewarmSynthesisVoices();
+  }
+
+  _prewarmSynthesisVoices() {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.getVoices();
+      } catch {
+        // Ignore browser quirks
+      }
+    }
   }
 
   isRecognitionSupported() {

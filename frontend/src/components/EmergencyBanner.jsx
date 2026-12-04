@@ -6,6 +6,9 @@ export function EmergencyBanner({
   description = "Lost money or shared an OTP? Call 1930 immediately (24x7) or report at cybercrime.gov.in.",
   onOpenEmergency,
   compact = false,
+  badgeLabel = "24×7 Emergency SOS",
+  callLabel = "Call 1930",
+  guideLabel = "Emergency Guide",
 }) {
   return (
     <div
@@ -29,7 +32,7 @@ export function EmergencyBanner({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-red-700 bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full">
-                24×7 Emergency SOS
+                {badgeLabel}
               </span>
             </div>
             <h3 className="mt-1 text-lg sm:text-xl font-extrabold text-navy-900">
@@ -47,7 +50,7 @@ export function EmergencyBanner({
             className="inline-flex items-center justify-center gap-2 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-3 text-base shadow-sm transition-colors"
           >
             <PhoneCall className="w-4 h-4" />
-            <span>Call 1930</span>
+            <span>{callLabel}</span>
           </a>
           <a
             href="https://cybercrime.gov.in"
@@ -64,7 +67,7 @@ export function EmergencyBanner({
               onClick={onOpenEmergency}
               className="inline-flex items-center justify-center gap-1.5 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white font-bold px-4 py-3 text-base transition-colors"
             >
-              <span>Emergency Guide</span>
+              <span>{guideLabel}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           )}

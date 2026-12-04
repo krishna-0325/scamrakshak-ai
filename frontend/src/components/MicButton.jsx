@@ -11,6 +11,7 @@ export function MicButton({
   label,
   sublabel,
   size = "lg",
+  stateLabels,
 }) {
   const isListening = state === "listening";
   const isProcessing = state === "processing";
@@ -21,28 +22,28 @@ export function MicButton({
 
   let bgClass =
     "bg-gradient-to-br from-navy-900 via-navy-800 to-electric-600 hover:from-navy-800 hover:to-electric-500 text-white shadow-mic ring-4 ring-blue-100";
-  let badgeText = "Tap to Speak";
+  let badgeText = stateLabels?.idle || "Tap to Speak";
   let badgeColor = "bg-blue-50 text-electric-700 border-blue-200";
 
   if (isListening) {
     bgClass =
       "bg-gradient-to-br from-red-600 to-rose-500 text-white shadow-mic-live ring-4 ring-red-100";
-    badgeText = "Listening Live";
+    badgeText = stateLabels?.listening || "Listening Live";
     badgeColor = "bg-red-50 text-red-700 border-red-200";
   } else if (isProcessing) {
     bgClass =
       "bg-gradient-to-br from-electric-600 to-indigo-700 text-white shadow-lg ring-4 ring-indigo-100";
-    badgeText = "Analyzing";
+    badgeText = stateLabels?.processing || "Analyzing";
     badgeColor = "bg-indigo-50 text-indigo-700 border-indigo-200";
   } else if (isSuccess) {
     bgClass =
       "bg-gradient-to-br from-emerald-600 to-green-600 text-white shadow-lg ring-4 ring-emerald-100";
-    badgeText = "Check Ready";
+    badgeText = stateLabels?.success || "Check Ready";
     badgeColor = "bg-emerald-50 text-emerald-700 border-emerald-200";
   } else if (isError) {
     bgClass =
       "bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-lg ring-4 ring-amber-100";
-    badgeText = "Type or Retry";
+    badgeText = stateLabels?.error || "Type or Retry";
     badgeColor = "bg-amber-50 text-amber-800 border-amber-200";
   }
 

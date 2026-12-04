@@ -223,6 +223,7 @@ export function VoiceDetector({
               state={micState}
               onClick={handleMicToggle}
               label={micLabel}
+              stateLabels={t.micStates}
               sublabel={
                 micState === "listening"
                   ? "Tap the red square when you finish speaking."

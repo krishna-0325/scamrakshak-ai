@@ -452,6 +452,14 @@ def test_infer_scam_category_word_boundaries():
         infer_scam_category("ED officer says you are under digital arrest.")
         == "Digital Arrest / Authority Impersonation"
     )
+    assert (
+        infer_scam_category("Aapka parcel customs mein ruka hai, pay 25 rupaye.")
+        == "Fake Courier / Delivery Scam"
+    )
+    assert (
+        infer_scam_category("एक पुलिस अधिकारी कह रहा है कि मैं डिजिटल अरेस्ट में हूँ।")
+        == "Digital Arrest / Authority Impersonation"
+    )
 
 
 

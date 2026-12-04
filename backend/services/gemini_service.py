@@ -47,6 +47,7 @@ class GeminiService:
     def __init__(self) -> None:
         self._client: genai.Client | None = None
         self._configured_key: str | None = None
+        self._executor = concurrent.futures.ThreadPoolExecutor(max_workers=4)
 
     def _get_client(self) -> genai.Client:
         if not settings.is_gemini_configured():
@@ -61,12 +62,11 @@ class GeminiService:
 
     def _call_with_timeout(self, fn):
         timeout = settings.gemini_timeout_seconds
-        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
-            future = executor.submit(fn)
-            try:
-                return future.result(timeout=timeout)
-            except concurrent.futures.TimeoutError as exc:
-                raise GeminiTransientError(f"Gemini request timed out after {timeout:.0f}s") from exc
+        future = self._executor.submit(fn)
+        try:
+            return future.result(timeout=timeout)
+        except concurrent.futures.TimeoutError as exc:
+            raise GeminiTransientError(f"Gemini request timed out after {timeout:.0f}s") from exc
 
     def generate_structured_json(
         self,
@@ -75,6 +75,7 @@ class GeminiService:
         contents: list[types.Content] | str,
         response_schema: Type[T],
         temperature: float = 0.2,
+        max_output_tokens: int = 800,
         max_retries: int = 2,
     ) -> T:
         client = self._get_client()
@@ -89,6 +90,7 @@ class GeminiService:
                         config=types.GenerateContentConfig(
                             system_instruction=system_instruction,
                             temperature=temperature,
+                            max_output_tokens=max_output_tokens,
                             response_mime_type="application/json",
                             response_schema=response_schema,
                         ),

@@ -62,6 +62,7 @@ export function ResultCard({
   const theme = VERDICT_THEMES[result.verdict] || VERDICT_THEMES.NOT_SURE;
   const VerdictIcon = theme.Icon;
   const confidencePct = Math.max(0, Math.min(100, Number(result.confidence || 0)));
+  const rText = t?.result || {};
 
   const handleFollowUp = (e) => {
     e.preventDefault();
@@ -76,15 +77,18 @@ export function ResultCard({
         <EmergencyBanner
           compact
           onOpenEmergency={onOpenEmergency}
+          badgeLabel={rText.emergencyBadge || "24×7 Emergency SOS"}
+          callLabel={rText.call1930Btn || "Call 1930"}
+          guideLabel={rText.emergencyGuideBtn || "Emergency Guide"}
           title={
             result.already_victim
-              ? "Immediate Action Needed – Call 1930 Now"
-              : "High Fraud Risk – Protect Yourself"
+              ? (rText.victimTitle || "Immediate Action Needed – Call 1930 Now")
+              : (rText.scamBannerTitle || "High Fraud Risk – Protect Yourself")
           }
           description={
             result.already_victim
-              ? "If money has already been transferred, call 1930 immediately and report at cybercrime.gov.in to maximize chances of freezing the transfer."
-              : "Do NOT share OTP, PIN, or transfer money. If you already shared details or lost funds, call 1930 right away."
+              ? (rText.victimDesc || "If money has already been transferred, call 1930 immediately and report at cybercrime.gov.in to maximize chances of freezing the transfer.")
+              : (rText.scamBannerDesc || "Do NOT share OTP, PIN, or transfer money. If you already shared details or lost funds, call 1930 right away.")
           }
         />
       )}
@@ -105,7 +109,7 @@ export function ResultCard({
                   </span>
                   <span className="text-slate-400" aria-hidden="true">•</span>
                   <span>
-                    Pattern Signal: <strong className="text-navy-900">{confidencePct}/100</strong>
+                    {rText.patternSignal || "Pattern Signal"}: <strong className="text-navy-900">{confidencePct}/100</strong>
                   </span>
                 </div>
                 {/* Visual Signal Meter */}
@@ -124,14 +128,20 @@ export function ResultCard({
             {/* Voice Playback Action */}
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               {isSpeaking ? (
-                <button
-                  type="button"
-                  onClick={onStopSpeaking}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-3.5 text-base shadow-sm transition-colors"
-                >
-                  <VolumeX className="w-5 h-5" />
-                  <span>{t.detector.stopSpeakBtn}</span>
-                </button>
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs font-bold text-emerald-800">
+                    <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+                    <span>{rText.speakingNow || "Speaking aloud..."}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onStopSpeaking}
+                    className="inline-flex items-center gap-2 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-3.5 text-base shadow-sm transition-colors"
+                  >
+                    <VolumeX className="w-5 h-5" />
+                    <span>{t.detector.stopSpeakBtn}</span>
+                  </button>
+                </div>
               ) : (
                 <button
                   type="button"
@@ -151,7 +161,7 @@ export function ResultCard({
           {/* Plain Language Summary */}
           <div className="rounded-2xl bg-surface-subtle/70 border border-slate-200/80 p-5 sm:p-6">
             <p className="text-xs font-extrabold uppercase tracking-wider text-electric-700 mb-2">
-              Clear Explanation
+              {rText.clearExplanation || "Why & What This Means"}
             </p>
             <p className="text-lg sm:text-xl text-navy-950 leading-relaxed font-semibold">
               {result.summary}
@@ -169,7 +179,7 @@ export function ResultCard({
               <div className="space-y-3">
                 <h3 className="text-lg font-extrabold text-navy-900 flex items-center gap-2">
                   <AlertCircle className="w-5 h-5 text-amber-600" />
-                  <span>Detected Warning Signs</span>
+                  <span>{rText.warningSigns || "Detected Warning Signs"}</span>
                 </h3>
                 <ul className="space-y-2.5">
                   {result.risk_signals.map((signal, idx) => (
@@ -189,7 +199,7 @@ export function ResultCard({
             <div className={result.risk_signals?.length ? "space-y-3" : "lg:col-span-2 space-y-3"}>
               <h3 className="text-lg font-extrabold text-navy-900 flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                <span>Recommended Next Steps</span>
+                <span>{rText.nextSteps || "Recommended Next Steps"}</span>
               </h3>
               <ol className="space-y-2.5">
                 {result.recommended_actions.map((action, idx) => (

@@ -126,6 +126,7 @@ export function HomeDashboard({
                 label={t.home.mainCta}
                 sublabel={t.home.micHint}
                 size="lg"
+                stateLabels={t.micStates}
               />
             </div>
           </div>
@@ -137,6 +138,9 @@ export function HomeDashboard({
         title={`${t.home.helplineBannerTitle}: ${t.home.helplineNumber}`}
         description={t.home.helplineDesc}
         onOpenEmergency={() => onNavigate("emergency")}
+        badgeLabel={t.result?.emergencyBadge}
+        callLabel={t.result?.call1930Btn}
+        guideLabel={t.result?.emergencyGuideBtn}
       />
 
       {/* Designed for Trust — 3 Crisp Pillars */}
