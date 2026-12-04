@@ -151,6 +151,7 @@ export function ScamSimulator({ language, t, onHistoryUpdated }) {
       setIsListening(false);
       return;
     }
+    setError(null);
     setIsListening(true);
     await voiceService.startListening({
       language,
@@ -371,14 +372,28 @@ export function ScamSimulator({ language, t, onHistoryUpdated }) {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => speakLine(evaluation.spoken_feedback, evaluation.voice_metadata)}
-              className="inline-flex items-center gap-2 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white font-bold px-5 py-3.5 text-base"
-            >
-              <Volume2 className="w-5 h-5 text-blue-300" />
-              <span>Listen to Feedback</span>
-            </button>
+            {isSpeaking ? (
+              <button
+                type="button"
+                onClick={() => {
+                  voiceService.stopSpeaking();
+                  setIsSpeaking(false);
+                }}
+                className="inline-flex items-center gap-2 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-3.5 text-base"
+              >
+                <VolumeX className="w-5 h-5" />
+                <span>Stop Voice</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => speakLine(evaluation.spoken_feedback, evaluation.voice_metadata)}
+                className="inline-flex items-center gap-2 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white font-bold px-5 py-3.5 text-base"
+              >
+                <Volume2 className="w-5 h-5 text-blue-300" />
+                <span>Listen to Feedback</span>
+              </button>
+            )}
           </div>
 
           {/* 4 Core Evaluation Checks */}

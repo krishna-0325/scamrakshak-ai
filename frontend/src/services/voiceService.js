@@ -154,9 +154,16 @@ class WebSpeechVoiceProvider {
   }) {
     this.stopListening();
 
-    // If Web Speech Recognition isn't supported, immediately use MediaRecorder + Gemini audio
+    // If Web Speech Recognition isn't supported, fall back to MediaRecorder only if caller accepts audio blobs
     if (!this.isRecognitionSupported()) {
-      return this._startMediaRecorder({ onModeChange, onAudioCaptured, onError, onEnd });
+      if (onAudioCaptured) {
+        return this._startMediaRecorder({ onModeChange, onAudioCaptured, onError, onEnd });
+      }
+      onError?.(
+        "Live speech-to-text is not supported in this browser. Please type your reply below."
+      );
+      onEnd?.();
+      return false;
     }
 
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -215,6 +222,10 @@ class WebSpeechVoiceProvider {
         onError?.("I didn't hear anything. Please tap the microphone and speak again, or type below.");
       } else if (code === "audio-capture") {
         onError?.("No microphone detected. Please check your device microphone or type below.");
+      } else if (code === "network" || code === "service-not-allowed") {
+        onError?.(
+          "Live speech-to-text service is unavailable in this browser. Please type your reply below."
+        );
       } else if (code !== "aborted") {
         onError?.("Voice input stopped unexpectedly. You can try again or type below.");
       }

@@ -5,12 +5,16 @@ import { clearHistory } from "../services/api";
 
 export function SafetyHistory({ historyItems = [], language, t, onHistoryUpdated }) {
   const [clearing, setClearing] = useState(false);
+  const [error, setError] = useState("");
 
   const handleClear = async () => {
     setClearing(true);
+    setError("");
     try {
       await clearHistory();
       onHistoryUpdated?.();
+    } catch (err) {
+      setError(err.message || "Could not clear history right now.");
     } finally {
       setClearing(false);
     }
@@ -52,6 +56,12 @@ export function SafetyHistory({ historyItems = [], language, t, onHistoryUpdated
           </button>
         )}
       </div>
+
+      {error && (
+        <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-red-800 font-semibold text-base">
+          {error}
+        </div>
+      )}
 
       {historyItems.length === 0 ? (
         <div className="rounded-2xl bg-surface-subtle/70 border border-dashed border-slate-300 text-center py-12 px-4 text-slate-500 text-lg">

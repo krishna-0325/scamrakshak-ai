@@ -74,24 +74,34 @@ def redact_sensitive_info(text: str) -> str:
     return redacted.strip()
 
 
+def _has_keyword(text: str, keywords: list[str]) -> bool:
+    for kw in keywords:
+        if kw.startswith("re:"):
+            if re.search(kw[3:], text):
+                return True
+        elif kw in text:
+            return True
+    return False
+
+
 def infer_scam_category(text: str, signals: list[str] | None = None) -> str:
     """Infer a human-friendly Indian fraud category for display and history."""
     combined = f"{text} {' '.join(signals or [])}".lower()
-    if any(k in combined for k in ["digital arrest", "cbi", "ed ", "police", "narcotics", "customs", "trai", "arrest"]):
+    if _has_keyword(combined, ["digital arrest", r"re:\bcbi\b", r"re:\bed\b", "enforcement directorate", "police", "narcotics", "customs", r"re:\btrai\b", r"re:\barrest\b"]):
         return "Digital Arrest / Authority Impersonation"
-    if any(k in combined for k in ["kyc", "pan", "aadhaar", "account blocked", "account suspend", "bank"]):
+    if _has_keyword(combined, [r"re:\bkyc\b", r"re:\bpan\b", "aadhaar", "account blocked", "account suspend", "kyc is suspended", r"re:\bbank\b"]):
         return "Fake Bank / KYC Scam"
-    if any(k in combined for k in ["otp", "pin", "cvv", "mpin"]):
+    if _has_keyword(combined, [r"re:\botp\b", r"re:\bpin\b", r"re:\bcvv\b", r"re:\bmpin\b"]):
         return "OTP / Credential Theft"
-    if any(k in combined for k in ["courier", "parcel", "fedex", "india post", "delivery", "customs fee"]):
+    if _has_keyword(combined, ["courier", "parcel", "fedex", "india post", "delivery", "customs fee"]):
         return "Fake Courier / Delivery Scam"
-    if any(k in combined for k in ["upi", "qr", "collect request", "gpay", "phonepe", "paytm"]):
+    if _has_keyword(combined, [r"re:\bupi\b", r"re:\bqr\b", "collect request", "gpay", "phonepe", "paytm"]):
         return "UPI / Payment Fraud"
-    if any(k in combined for k in ["lottery", "prize", "jackpot", "winner", "kbc", "reward"]):
+    if _has_keyword(combined, ["lottery", "prize", "jackpot", "winner", r"re:\bkbc\b", "reward"]):
         return "Lottery / Prize Scam"
-    if any(k in combined for k in ["investment", "trading", "stock", "crypto", "double money", "guaranteed return"]):
+    if _has_keyword(combined, ["investment", "trading", "stock", "crypto", "double money", "guaranteed return"]):
         return "Investment / Trading Fraud"
-    if any(k in combined for k in ["http", "link", "apk", "anydesk", "teamviewer", "quicksupport", "download"]):
+    if _has_keyword(combined, ["http", "link", r"re:\bapk\b", "anydesk", "teamviewer", "quicksupport", "download"]):
         return "Phishing Link / Remote Access App"
     if detect_already_victim(combined):
         return "Reported Financial Fraud"

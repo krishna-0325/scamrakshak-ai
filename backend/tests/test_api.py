@@ -441,3 +441,17 @@ def test_analyze_audio_endpoint():
     assert "OTP" in body["transcript"]
 
 
+def test_infer_scam_category_word_boundaries():
+    from safety.safety_rules import infer_scam_category
+
+    assert (
+        infer_scam_category("HDFC BANK ALERT: Your KYC is suspended today.")
+        == "Fake Bank / KYC Scam"
+    )
+    assert (
+        infer_scam_category("ED officer says you are under digital arrest.")
+        == "Digital Arrest / Authority Impersonation"
+    )
+
+
+

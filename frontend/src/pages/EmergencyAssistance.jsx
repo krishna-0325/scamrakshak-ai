@@ -67,10 +67,23 @@ export function EmergencyAssistance({ language, t, onHistoryUpdated }) {
   };
 
   const handleCopyReport = async () => {
-    if (!reportResponse?.report_text || !navigator.clipboard) return;
-    await navigator.clipboard.writeText(reportResponse.report_text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (!reportResponse?.report_text) return;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(reportResponse.report_text);
+      } else {
+        const el = document.createElement("textarea");
+        el.value = reportResponse.report_text;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand("copy");
+        el.remove();
+      }
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError("Could not copy automatically. Please use Download Report (.txt).");
+    }
   };
 
   return (

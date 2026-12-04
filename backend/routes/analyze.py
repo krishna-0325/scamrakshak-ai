@@ -68,12 +68,14 @@ async def analyze_audio_endpoint(
     if mime_type not in ALLOWED_AUDIO_TYPES:
         mime_type = "audio/webm"
 
+    clamped_follow_up = max(0, min(10, follow_up_count))
+
     try:
         result = analyze_scam_audio(
             audio_bytes=audio_bytes,
             mime_type=mime_type,
             language=language,
-            follow_up_count=follow_up_count,
+            follow_up_count=clamped_follow_up,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
