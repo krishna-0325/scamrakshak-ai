@@ -2,6 +2,26 @@
 
 ScamRakshak AI is a multilingual, voice-first AI cybersecurity assistant built for Indian citizens—especially senior citizens aged 50–65—to detect digital scams before losing money, take immediate action if fraud has occurred, analyze suspicious screenshots, and practice scam awareness safely.
 
+- **Hosted Frontend (Vercel)**: https://scamrakshak-ai-frontend.vercel.app/
+- **QA Verification Report**: [ScamRakshak_AI_QA_Test_Report.pdf](ScamRakshak_AI_QA_Test_Report.pdf)
+
+---
+
+## Which Parts Work (Verified Status)
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| **Voice & Text Scam Detector** (`POST /api/analyze`, `POST /api/analyze-audio`) | **Working End-to-End** | Verified across English, Hindi (`hi-IN`), and Hinglish (`en-IN` / `hi-IN`) with live Gemini (`gemini-3.5-flash-lite`) structured JSON verdicts, explainable warning signs, and spoken `SpeechSynthesis` playback. Includes `MediaRecorder` + Gemini audio fallback when browser `SpeechRecognition` is unavailable, plus text fallback. |
+| **Emergency 1930 Assistance** (`POST /api/emergency`) | **Working End-to-End** | Immediately displays **Call 1930**, `cybercrime.gov.in`, official bank guidance, and evidence steps without waiting for AI. Generates downloadable `.txt` incident reports and never requests OTP, PIN, CVV, or passwords. |
+| **Screenshot Scam Analyzer** (`POST /api/analyze-screenshot`) | **Working End-to-End** | Supports JPG/JPEG/PNG up to 8 MB via Gemini multimodal vision; extracts text, flags insufficient evidence on blank/unclear screenshots, and speaks the assessment. |
+| **Scam Awareness Simulator** (`POST /api/training/evaluate`) | **Working End-to-End** | Clearly labeled fictional training across 4 Indian scenarios (`fake_bank_kyc`, `fake_courier`, `digital_arrest`, `lottery_scam`) with voice/text turns and 4-point evaluation scoring. |
+| **Safety History** (`GET` / `DELETE /api/history`) | **Working End-to-End** | Local SQLite persistence (`scamrakshak.db`) with automatic OTP/card redaction and one-click clear. *(On Render free tier, `/tmp/scamrakshak.db` resets on container restart.)* |
+| **Mobile Responsiveness (`375×812`)** | **Verified** | Single-column responsive layout and 6-tab bottom dock verified with zero horizontal overflow. |
+
+**Known Browser Limitations**:
+- Browser Web Speech API (`SpeechRecognition` & `SpeechSynthesis`) works best in Google Chrome and Microsoft Edge; embedded IDE webviews may block OS microphone hardware (text input and audio recording fallback remain available).
+- On Render's free tier, the backend sleeps after ~15 minutes of inactivity, so the first request after idle takes ~30–50 seconds to wake up.
+
 ---
 
 ## Core Features
@@ -117,6 +137,7 @@ Open `http://localhost:5173` in Chrome or Edge for full Web Speech API voice rec
 | --- | --- | --- |
 | `GET` | `/api/health` | Service, database, and Gemini configuration status |
 | `POST` | `/api/analyze` | Analyze voice/text transcript with conversation context |
+| `POST` | `/api/analyze-audio` | Transcribe & analyze recorded voice audio via Gemini multimodal |
 | `POST` | `/api/emergency` | Generate urgent 1930 actions + downloadable incident report |
 | `POST` | `/api/analyze-screenshot` | Multipart JPG/PNG upload for OCR + scam analysis |
 | `POST` | `/api/training/evaluate` | Start/continue/evaluate fictional scam simulation |
@@ -149,7 +170,8 @@ Open `http://localhost:5173` in Chrome or Edge for full Web Speech API voice rec
    - Environment Variables:
      - `GEMINI_API_KEY`: your Gemini API key
      - `GEMINI_MODEL`: `gemini-3.5-flash-lite`
-     - `CORS_ORIGINS`: your Vercel frontend URL (e.g., `https://scamrakshak-ai.vercel.app`)
+     - `PYTHON_VERSION`: `3.12.8`
+     - `CORS_ORIGINS`: your Vercel frontend URL (e.g., `https://scamrakshak-ai-frontend.vercel.app`)
      - `DATABASE_PATH`: `/tmp/scamrakshak.db`
 2. **Frontend on Vercel** (using [frontend/vercel.json](frontend/vercel.json)):
    - Root Directory: `frontend`
