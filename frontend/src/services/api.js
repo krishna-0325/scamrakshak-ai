@@ -94,6 +94,55 @@ export async function submitEmergencyReport(payload) {
   return parseResponse(res);
 }
 
+export async function sendVoiceIncidentTurn(payload) {
+  const res = await fetch(`${BASE_URL}/api/emergency/voice-turn`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return parseResponse(res);
+}
+
+export async function sendVoiceIncidentAudioTurn({
+  blob,
+  language,
+  currentState = null,
+  conversationHistory = [],
+  questionsAskedCount = 0,
+  askedFields = [],
+  lastAskedField = "",
+  sessionReportId = "",
+}) {
+  const formData = new FormData();
+  const ext = blob.type?.includes("ogg") ? "ogg" : blob.type?.includes("mp4") ? "mp4" : "webm";
+  formData.append("file", blob, `incident-voice.${ext}`);
+  formData.append("language", language);
+  formData.append("current_state_json", currentState ? JSON.stringify(currentState) : "");
+  formData.append("conversation_history_json", JSON.stringify(conversationHistory));
+  formData.append("questions_asked_count", String(questionsAskedCount));
+  formData.append("asked_fields_json", JSON.stringify(askedFields));
+  formData.append("last_asked_field", lastAskedField || "");
+  formData.append("session_report_id", sessionReportId || "");
+
+  const res = await fetch(`${BASE_URL}/api/emergency/voice-audio-turn`, {
+    method: "POST",
+    body: formData,
+  });
+  return parseResponse(res);
+}
+
+export async function fetchFraudReportPdfBlob(report) {
+  const res = await fetch(`${BASE_URL}/api/report/pdf`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ report }),
+  });
+  if (!res.ok) {
+    throw new ApiError(`Could not generate PDF (${res.status})`, res.status);
+  }
+  return res.blob();
+}
+
 export async function analyzeScreenshotFile({ file, language }) {
   const formData = new FormData();
   formData.append("file", file);

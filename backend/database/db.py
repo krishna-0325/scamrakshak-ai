@@ -26,6 +26,15 @@ def _init_schema(conn: sqlite3.Connection) -> None:
         )
         """
     )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS fraud_reports (
+            report_id TEXT PRIMARY KEY,
+            created_at TEXT NOT NULL,
+            report_json TEXT NOT NULL
+        )
+        """
+    )
     conn.commit()
 
 
@@ -117,3 +126,27 @@ def clear_history_entries() -> int:
         cursor = conn.execute("DELETE FROM safety_history")
         conn.commit()
         return int(cursor.rowcount)
+
+
+def save_fraud_report(report_id: str, created_at: str, report_json: str) -> None:
+    with get_connection() as conn:
+        conn.execute(
+            """
+            INSERT INTO fraud_reports (report_id, created_at, report_json)
+            VALUES (?, ?, ?)
+            ON CONFLICT(report_id) DO UPDATE SET
+                created_at = excluded.created_at,
+                report_json = excluded.report_json
+            """,
+            (report_id, created_at, report_json),
+        )
+        conn.commit()
+
+
+def get_fraud_report(report_id: str) -> str | None:
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT report_json FROM fraud_reports WHERE report_id = ?",
+            (report_id,),
+        ).fetchone()
+    return str(row["report_json"]) if row else None

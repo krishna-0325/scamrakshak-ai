@@ -462,4 +462,146 @@ def test_infer_scam_category_word_boundaries():
     )
 
 
+def _mock_extracted(
+    *,
+    incident_date=None,
+    incident_time=None,
+    amount_lost=None,
+    fraud_type=None,
+    communication_channel=None,
+    impersonated_organization=None,
+    incident_description=None,
+    payment_method=None,
+    transaction_reference=None,
+):
+    from models.incident_schema import GeminiExtractedIncident
+
+    return GeminiExtractedIncident(
+        incident_date=incident_date,
+        incident_time=incident_time,
+        amount_lost=amount_lost,
+        currency="INR",
+        fraud_type=fraud_type,
+        communication_channel=communication_channel,
+        impersonated_organization=impersonated_organization,
+        incident_description=incident_description,
+        how_it_occurred=incident_description,
+        what_victim_was_asked=None,
+        payment_method=payment_method,
+        transaction_reference=transaction_reference,
+        suspicious_phone=None,
+        suspicious_link=None,
+        actions_taken=[],
+        bank_informed=None,
+        helpline_1930_called=None,
+        cybercrime_reported=None,
+        additional_notes=None,
+    )
+
+
+def test_voice_incident_all_6_scenarios_and_pdf():
+    from models.incident_schema import GeminiIncidentTurnOutput
+
+    # TEST 1: Bank employee KYC scam 10,000 phone call
+    out_t1 = GeminiIncidentTurnOutput(
+        extracted=_mock_extracted(
+            incident_date="2026-12-03",
+            amount_lost=10000.0,
+            fraud_type="Fake bank KYC scam",
+            communication_channel="Phone call",
+            impersonated_organization="Bank",
+            incident_description="Caller impersonated bank employee for KYC update and took INR 10,000.",
+        ),
+        skipped_fields=[],
+        corrected_fields=[],
+        needs_emergency_alert=True,
+        user_wants_report_now=False,
+        assistant_acknowledgement="Main samajh gaya, aapke 10,000 rupaye fake bank KYC call mein gaye.",
+        follow_up_question="Yeh payment UPI se hui thi ya card se?",
+        follow_up_target_field="payment_method",
+        spoken_response="Yeh payment UPI se hui thi ya card se?",
+    )
+    with patch("services.incident_extractor.gemini_service.generate_structured_json", return_value=out_t1):
+        r1 = client.post(
+            "/api/emergency/voice-turn",
+            json={
+                "transcript": "Kal ek aadmi ne mujhe bank employee batakar call kiya. Usne KYC update ke naam par 10,000 rupaye le liye.",
+                "language": "hinglish",
+            },
+        )
+    assert r1.status_code == 200
+    d1 = r1.json()
+    assert d1["state"] == "ASKING_FOLLOWUP"
+    assert d1["incident_state"]["amount_lost"] == 10000.0
+    assert d1["incident_state"]["fraud_type"] == "Fake bank KYC scam"
+    assert d1["incident_state"]["communication_channel"] == "Phone call"
+    assert d1["emergency_alert"] is True
+
+    # TEST 4: Amount correction 10,000 -> 15,000 + payment method
+    out_t4 = GeminiIncidentTurnOutput(
+        extracted=_mock_extracted(amount_lost=15000.0, payment_method="UPI"),
+        skipped_fields=[],
+        corrected_fields=["amount_lost"],
+        needs_emergency_alert=True,
+        user_wants_report_now=False,
+        assistant_acknowledgement="Theek hai, maine amount 15,000 update kar diya hai.",
+        follow_up_question=None,
+        follow_up_target_field=None,
+        spoken_response="Theek hai, aapki report taiyaar hai.",
+    )
+    with patch("services.incident_extractor.gemini_service.generate_structured_json", return_value=out_t4):
+        r4 = client.post(
+            "/api/emergency/voice-turn",
+            json={
+                "transcript": "Amount 10,000 nahi, 15,000 tha aur UPI se gaya.",
+                "language": "hinglish",
+                "current_state": d1["incident_state"],
+                "questions_asked_count": d1["questions_asked_count"],
+                "asked_fields": d1["asked_fields"],
+                "last_asked_field": d1["follow_up_target_field"],
+            },
+        )
+    assert r4.status_code == 200
+    d4 = r4.json()
+    assert d4["state"] == "REPORT_READY"
+    assert d4["incident_state"]["amount_lost"] == 15000.0
+    assert d4["report"]["financial_details"]["amount_lost"] == "15,000"
+    assert d4["report"]["financial_details"]["transaction_reference"] == "Not provided"
+
+    # Verify PDF generation via both POST and GET
+    rid = d4["report"]["report_id"]
+    pdf_get = client.get(f"/api/report/{rid}/pdf")
+    assert pdf_get.status_code == 200
+    assert pdf_get.headers["content-type"] == "application/pdf"
+    assert pdf_get.content.startswith(b"%PDF-")
+
+    pdf_post = client.post("/api/report/pdf", json={"report": d4["report"]})
+    assert pdf_post.status_code == 200
+    assert pdf_post.content.startswith(b"%PDF-")
+
+    # TEST 6: Immediate 1930 spoken emergency instruction on "I have already lost money."
+    out_t6 = GeminiIncidentTurnOutput(
+        extracted=_mock_extracted(),
+        skipped_fields=[],
+        corrected_fields=[],
+        needs_emergency_alert=True,
+        user_wants_report_now=False,
+        assistant_acknowledgement="I am here to help you right away.",
+        follow_up_question="How much money was lost?",
+        follow_up_target_field="amount_lost",
+        spoken_response="How much money was lost?",
+    )
+    with patch("services.incident_extractor.gemini_service.generate_structured_json", return_value=out_t6):
+        r6 = client.post(
+            "/api/emergency/voice-turn",
+            json={"transcript": "I have already lost money.", "language": "en"},
+        )
+    assert r6.status_code == 200
+    d6 = r6.json()
+    assert d6["emergency_alert"] is True
+    assert "1930" in d6["spoken_response"]
+    assert "official contact channel" in d6["emergency_spoken_instruction"].lower()
+
+
+
 

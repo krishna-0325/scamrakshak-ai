@@ -13,6 +13,7 @@ from routes import (
     analyze_router,
     emergency_router,
     history_router,
+    report_router,
     screenshot_router,
     training_router,
 )
@@ -41,6 +42,7 @@ app.add_middleware(
 
 app.include_router(analyze_router)
 app.include_router(emergency_router)
+app.include_router(report_router)
 app.include_router(screenshot_router)
 app.include_router(training_router)
 app.include_router(history_router)

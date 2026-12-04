@@ -1,13 +1,20 @@
-"""Emergency fraud assistance route: POST /api/emergency."""
+"""Emergency fraud assistance routes: POST /api/emergency, /api/emergency/voice-turn, /api/emergency/voice-audio-turn."""
 
 from __future__ import annotations
 
+import json
 import uuid
 from datetime import datetime, timezone
-from fastapi import APIRouter
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 from database import add_history_entry
+from models.incident_schema import (
+    IncidentState,
+    VoiceIncidentTurnRequest,
+    VoiceIncidentTurnResponse,
+)
 from models.schemas import (
+    ConversationTurn,
     EmergencyReportData,
     EmergencyRequest,
     EmergencyResponse,
@@ -15,6 +22,11 @@ from models.schemas import (
     UrgentActionItem,
 )
 from safety import redact_sensitive_info
+from services import GeminiConfigError, GeminiTransientError
+from services.conversation_manager import (
+    process_voice_incident_audio_turn,
+    process_voice_incident_turn,
+)
 
 router = APIRouter(prefix="/api", tags=["Emergency"])
 
@@ -193,3 +205,87 @@ def emergency_report_endpoint(request: EmergencyRequest) -> EmergencyResponse:
         report_text=report_text,
         history_id=history_id,
     )
+
+
+@router.post("/emergency/voice-turn", response_model=VoiceIncidentTurnResponse)
+def emergency_voice_turn_endpoint(
+    request: VoiceIncidentTurnRequest,
+) -> VoiceIncidentTurnResponse:
+    try:
+        return process_voice_incident_turn(request)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except GeminiConfigError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error_code": "GEMINI_NOT_CONFIGURED",
+                "message": str(exc),
+                "setup_instructions": [
+                    "1. Get a Gemini API key from Google AI Studio (https://aistudio.google.com/apikey).",
+                    "2. Copy backend/.env.example to backend/.env.",
+                    "3. Set GEMINI_API_KEY=your_actual_key in backend/.env and restart the backend server.",
+                ],
+            },
+        ) from exc
+    except GeminiTransientError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Temporary AI extraction issue. Please try speaking again: {exc}",
+        ) from exc
+
+
+@router.post("/emergency/voice-audio-turn", response_model=VoiceIncidentTurnResponse)
+async def emergency_voice_audio_turn_endpoint(
+    file: UploadFile = File(...),
+    language: LanguageCode = Form("en"),
+    current_state_json: str = Form(""),
+    conversation_history_json: str = Form("[]"),
+    questions_asked_count: int = Form(0),
+    asked_fields_json: str = Form("[]"),
+    last_asked_field: str = Form(""),
+    session_report_id: str = Form(""),
+) -> VoiceIncidentTurnResponse:
+    audio_bytes = await file.read()
+    raw_type = (file.content_type or "audio/webm").split(";")[0].strip().lower()
+    mime_type = "audio/webm" if raw_type == "video/webm" else raw_type
+
+    try:
+        current_state = (
+            IncidentState.model_validate_json(current_state_json)
+            if current_state_json.strip()
+            else None
+        )
+        history_raw = json.loads(conversation_history_json or "[]")
+        history = [ConversationTurn.model_validate(item) for item in history_raw]
+        asked_fields = json.loads(asked_fields_json or "[]")
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid conversation state payload: {exc}") from exc
+
+    try:
+        return process_voice_incident_audio_turn(
+            audio_bytes=audio_bytes,
+            mime_type=mime_type,
+            language=language,
+            current_state=current_state,
+            conversation_history=history,
+            questions_asked_count=max(0, min(5, questions_asked_count)),
+            asked_fields=asked_fields if isinstance(asked_fields, list) else [],
+            last_asked_field=last_asked_field.strip() or None,
+            session_report_id=session_report_id.strip() or None,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except GeminiConfigError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error_code": "GEMINI_NOT_CONFIGURED",
+                "message": str(exc),
+            },
+        ) from exc
+    except GeminiTransientError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Temporary AI audio extraction issue. Please try again: {exc}",
+        ) from exc
