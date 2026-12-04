@@ -5,7 +5,9 @@ import {
   Image as ImageIcon,
   ArrowRight,
   Clock,
-  CheckCircle2,
+  ShieldCheck,
+  Mic,
+  Lock,
 } from "lucide-react";
 import { MicButton } from "../components/MicButton";
 import { LanguageSelector } from "../components/LanguageSelector";
@@ -22,10 +24,10 @@ export function HomeDashboard({
   backendHealth,
 }) {
   return (
-    <div className="space-y-8">
-      {/* Backend Gemini Config Hint (honest status, never hides or fakes) */}
+    <div className="space-y-8 animate-fade-up">
+      {/* Backend Gemini Config Hint (honest status) */}
       {backendHealth && !backendHealth.gemini_configured && (
-        <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 sm:p-5 text-amber-950">
+        <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 sm:p-5 text-amber-950 shadow-sm">
           <p className="font-bold text-base">
             Setup Needed: Gemini API key is not configured yet
           </p>
@@ -35,71 +37,97 @@ export function HomeDashboard({
         </div>
       )}
 
-      {/* Hero Card */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white shadow-xl p-6 sm:p-10">
-        <div className="relative z-10 flex flex-col items-center text-center max-w-2xl mx-auto space-y-6">
-          <LanguageSelector
-            language={language}
-            onChange={onLanguageChange}
-            size="lg"
-          />
+      {/* Editorial Fintech Split Hero */}
+      <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white shadow-elevated p-6 sm:p-10 lg:p-12">
+        {/* Subtle ambient accent glow */}
+        <div
+          className="pointer-events-none absolute -top-28 -right-24 w-96 h-96 rounded-full bg-electric-500/20 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-28 -left-20 w-80 h-80 rounded-full bg-blue-400/10 blur-3xl"
+          aria-hidden="true"
+        />
 
-          <div className="space-y-3">
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-              {t.home.heading}
-            </h1>
-            <p className="text-xl sm:text-2xl font-medium text-blue-100">
-              {t.home.subtitle}
-            </p>
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Left: Clarity, Trust & Action Paths */}
+          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
+            <div className="flex flex-col sm:flex-row items-center lg:items-start justify-between gap-3">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-blue-100">
+                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>Voice-First Fraud Guardian • Hindi · English · Hinglish</span>
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-white">
+                {t.home.heading}
+              </h1>
+              <p className="text-lg sm:text-2xl font-medium text-blue-100/90 max-w-xl mx-auto lg:mx-0">
+                {t.home.subtitle}
+              </p>
+            </div>
+
+            <div className="flex justify-center lg:justify-start">
+              <LanguageSelector
+                language={language}
+                onChange={onLanguageChange}
+                size="lg"
+                variant="dark"
+              />
+            </div>
+
+            {/* Secondary Action Tiles */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => onNavigate("emergency")}
+                className="group flex items-center justify-between gap-2.5 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold px-4 py-4 text-left text-base shadow-md transition-all"
+              >
+                <span className="flex items-center gap-2.5">
+                  <ShieldAlert className="w-5 h-5 shrink-0" />
+                  <span className="leading-snug">{t.home.secondaryCta}</span>
+                </span>
+                <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate("screenshot")}
+                className="group flex items-center justify-between gap-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold px-4 py-4 text-left text-base backdrop-blur-sm transition-all"
+              >
+                <span className="flex items-center gap-2.5">
+                  <ImageIcon className="w-5 h-5 shrink-0 text-blue-200" />
+                  <span className="leading-snug">{t.home.screenshotCta}</span>
+                </span>
+                <ArrowRight className="w-4 h-4 shrink-0 text-blue-200 group-hover:translate-x-0.5 transition-transform" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate("simulator")}
+                className="group flex items-center justify-between gap-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold px-4 py-4 text-left text-base backdrop-blur-sm transition-all"
+              >
+                <span className="flex items-center gap-2.5">
+                  <GraduationCap className="w-5 h-5 shrink-0 text-amber-300" />
+                  <span className="leading-snug">{t.home.thirdCta}</span>
+                </span>
+                <ArrowRight className="w-4 h-4 shrink-0 text-blue-200 group-hover:translate-x-0.5 transition-transform" />
+              </button>
+            </div>
           </div>
 
-          <div className="bg-white/95 text-slate-900 rounded-3xl px-8 py-7 shadow-2xl w-full max-w-md flex flex-col items-center">
-            <MicButton
-              state="idle"
-              onClick={onStartVoiceCheck}
-              label={t.home.mainCta}
-              sublabel={t.home.micHint}
-              size="lg"
-            />
-          </div>
-
-          {/* Primary Action Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 w-full pt-2">
-            <button
-              type="button"
-              onClick={() => onNavigate("emergency")}
-              className="flex items-center justify-between gap-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-4 text-left text-base shadow-md transition-colors"
-            >
-              <span className="flex items-center gap-3">
-                <ShieldAlert className="w-6 h-6 shrink-0" />
-                <span>{t.home.secondaryCta}</span>
-              </span>
-              <ArrowRight className="w-5 h-5 shrink-0" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate("simulator")}
-              className="flex items-center justify-between gap-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold px-5 py-4 text-left text-base transition-colors"
-            >
-              <span className="flex items-center gap-3">
-                <GraduationCap className="w-6 h-6 shrink-0" />
-                <span>{t.home.thirdCta}</span>
-              </span>
-              <ArrowRight className="w-5 h-5 shrink-0" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate("screenshot")}
-              className="flex items-center justify-between gap-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold px-5 py-4 text-left text-base transition-colors"
-            >
-              <span className="flex items-center gap-3">
-                <ImageIcon className="w-6 h-6 shrink-0" />
-                <span>{t.home.screenshotCta}</span>
-              </span>
-              <ArrowRight className="w-5 h-5 shrink-0" />
-            </button>
+          {/* Right: Tactile Voice Guardian Stage */}
+          <div className="lg:col-span-5 flex justify-center">
+            <div className="w-full max-w-sm rounded-[1.75rem] bg-white text-slate-900 p-7 sm:p-8 shadow-2xl border border-white/60">
+              <MicButton
+                state="idle"
+                onClick={onStartVoiceCheck}
+                label={t.home.mainCta}
+                sublabel={t.home.micHint}
+                size="lg"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -111,41 +139,54 @@ export function HomeDashboard({
         onOpenEmergency={() => onNavigate("emergency")}
       />
 
-      {/* Quick Trust Promises */}
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {/* Designed for Trust — 3 Crisp Pillars */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
           {
-            title: "Voice-First & Simple",
-            desc: "Speak naturally in Hindi, English, or Hinglish—no confusing technical terms.",
+            icon: Mic,
+            iconBg: "bg-blue-50 text-electric-600 border-blue-100",
+            title: "Speak Naturally, Zero Jargon",
+            desc: "Describe any suspicious call or WhatsApp message in Hindi, English, or Hinglish and hear the answer aloud.",
           },
           {
+            icon: ShieldCheck,
+            iconBg: "bg-emerald-50 text-emerald-700 border-emerald-100",
             title: "Built for Indian Scams",
-            desc: "Detects Digital Arrest, fake bank KYC, OTP theft, courier & UPI traps.",
+            desc: "Recognizes Digital Arrest threats, fake bank KYC blocks, OTP traps, courier fees, and UPI collect scams.",
           },
           {
-            title: "Never Asks for Passwords",
-            desc: "We never ask for your OTP, ATM PIN, UPI PIN, CVV, or bank passwords.",
+            icon: Lock,
+            iconBg: "bg-amber-50 text-amber-700 border-amber-100",
+            title: "Zero-Credential Promise",
+            desc: "ScamRakshak AI never asks for your OTP, ATM PIN, UPI PIN, CVV, or bank login passwords.",
           },
-        ].map((card, i) => (
-          <div
-            key={i}
-            className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex items-start gap-3"
-          >
-            <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
-            <div>
-              <h3 className="font-bold text-navy-900 text-lg">{card.title}</h3>
-              <p className="text-slate-600 text-base mt-1">{card.desc}</p>
+        ].map((card, i) => {
+          const Icon = card.icon;
+          return (
+            <div
+              key={i}
+              className="rounded-3xl bg-white border border-slate-200/80 p-6 shadow-card flex items-start gap-4"
+            >
+              <div className={`p-3 rounded-2xl border shrink-0 ${card.iconBg}`}>
+                <Icon className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="font-extrabold text-navy-900 text-lg">{card.title}</h3>
+                <p className="text-slate-600 text-base mt-1.5 leading-relaxed">{card.desc}</p>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </section>
 
       {/* Recent Safety Checks */}
-      <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+      <section className="bg-white rounded-3xl border border-slate-200/80 shadow-card p-6 sm:p-8">
         <div className="flex items-center justify-between gap-4 mb-5">
           <div className="flex items-center gap-2.5">
-            <Clock className="w-6 h-6 text-electric-600" />
-            <h2 className="text-xl sm:text-2xl font-bold text-navy-900">
+            <div className="p-2 rounded-xl bg-blue-50 text-electric-600">
+              <Clock className="w-5 h-5" />
+            </div>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-navy-900">
               {t.home.recentTitle}
             </h2>
           </div>
@@ -162,23 +203,27 @@ export function HomeDashboard({
         </div>
 
         {recentHistory.length === 0 ? (
-          <p className="text-slate-600 text-base py-4">{t.home.noRecent}</p>
+          <div className="rounded-2xl bg-surface-subtle/70 border border-dashed border-slate-300 px-5 py-7 text-center text-slate-600 text-base">
+            {t.home.noRecent}
+          </div>
         ) : (
-          <div className="space-y-3">
+          <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200/80 overflow-hidden">
             {recentHistory.slice(0, 3).map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-slate-50 border border-slate-200 p-4"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white hover:bg-slate-50/80 transition-colors p-4 sm:px-5"
               >
-                <div className="space-y-1">
+                <div className="space-y-1 min-w-0">
                   <p className="font-bold text-navy-900 text-base">
                     {item.scam_category}
                   </p>
-                  <p className="text-slate-700 text-sm sm:text-base line-clamp-1">
+                  <p className="text-slate-600 text-sm sm:text-base truncate">
                     {item.short_description}
                   </p>
                 </div>
-                <RiskBadge verdict={item.verdict} language={language} size="sm" />
+                <div className="shrink-0">
+                  <RiskBadge verdict={item.verdict} language={language} size="sm" />
+                </div>
               </div>
             ))}
           </div>

@@ -10,6 +10,7 @@ import {
   Volume2,
   VolumeX,
   RotateCcw,
+  ArrowRight,
 } from "lucide-react";
 import { trainingStep } from "../services/api";
 import { voiceService } from "../services/voiceService";
@@ -18,22 +19,26 @@ import { SetupNotice } from "../components/SetupNotice";
 const SCENARIO_LIST = [
   {
     id: "fake_bank_kyc",
-    title: "1. Fake Bank KYC Verification",
+    tag: "Banking",
+    title: "Fake Bank KYC Verification",
     desc: "Caller threatens your bank account will be blocked today unless you verify KYC and share an OTP.",
   },
   {
     id: "fake_courier",
-    title: "2. Fake Courier Delivery Charge",
+    tag: "Delivery",
+    title: "Fake Courier Delivery Charge",
     desc: "Agent claims a parcel is held up and asks you to pay Rs. 25 via an unknown link.",
   },
   {
     id: "digital_arrest",
-    title: "3. Digital Arrest Threat",
+    tag: "Impersonation",
+    title: "Digital Arrest Threat",
     desc: "Caller pretends to be Cyber Police claiming your Aadhaar is linked to an illegal parcel.",
   },
   {
     id: "lottery_scam",
-    title: "4. Lottery Winning Scam",
+    tag: "Prize Trap",
+    title: "Lottery Winning Scam",
     desc: "Caller claims you won Rs. 25 Lakh and asks for a small processing fee first.",
   },
 ];
@@ -171,17 +176,17 @@ export function ScamSimulator({ language, t, onHistoryUpdated }) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-up">
       {/* Always clearly labeled as fictional simulation */}
-      <div className="rounded-2xl bg-indigo-900 text-white px-5 py-3.5 font-bold text-sm sm:text-base flex items-center gap-2.5 shadow-sm">
+      <div className="rounded-2xl bg-navy-900 text-white px-5 py-3.5 font-bold text-sm sm:text-base flex items-center gap-3 shadow-sm border border-navy-700">
         <GraduationCap className="w-6 h-6 shrink-0 text-amber-300" />
         <span>{t.simulator.fictionalBadge}</span>
       </div>
 
       {!selectedScenario && (
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-card p-6 sm:p-8 space-y-6">
           <div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-navy-900">
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-navy-900 tracking-tight">
               {t.simulator.title}
             </h1>
             <p className="mt-2 text-base sm:text-lg text-slate-600">
@@ -190,21 +195,27 @@ export function ScamSimulator({ language, t, onHistoryUpdated }) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {SCENARIO_LIST.map((sc) => (
+            {SCENARIO_LIST.map((sc, idx) => (
               <div
                 key={sc.id}
-                className="rounded-2xl border-2 border-slate-200 hover:border-electric-400 bg-slate-50/70 p-5 flex flex-col justify-between gap-4 transition-colors"
+                className="group rounded-3xl border border-slate-200 hover:border-electric-400 bg-surface-subtle/60 hover:bg-white p-6 flex flex-col justify-between gap-5 transition-all hover:shadow-card"
               >
-                <div>
-                  <h2 className="text-xl font-bold text-navy-900">{sc.title}</h2>
-                  <p className="mt-2 text-base text-slate-700">{sc.desc}</p>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-electric-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+                      Scenario 0{idx + 1} • {sc.tag}
+                    </span>
+                  </div>
+                  <h2 className="text-xl font-extrabold text-navy-900">{sc.title}</h2>
+                  <p className="text-base text-slate-600 leading-relaxed">{sc.desc}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => startScenario(sc)}
-                  className="inline-flex items-center justify-center rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold px-5 py-3 text-base"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-navy-900 group-hover:bg-electric-600 text-white font-bold px-5 py-3.5 text-base transition-colors"
                 >
-                  {t.simulator.startBtn}
+                  <span>{t.simulator.startBtn}</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             ))}
@@ -213,13 +224,13 @@ export function ScamSimulator({ language, t, onHistoryUpdated }) {
       )}
 
       {selectedScenario && !evaluation && (
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-card p-6 sm:p-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
-                Fictional Roleplay
+              <span className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full">
+                Fictional Roleplay • {selectedScenario.tag}
               </span>
-              <h2 className="mt-2 text-xl sm:text-2xl font-bold text-navy-900">
+              <h2 className="mt-2 text-xl sm:text-2xl font-extrabold text-navy-900">
                 {selectedScenario.title}
               </h2>
             </div>
@@ -231,7 +242,7 @@ export function ScamSimulator({ language, t, onHistoryUpdated }) {
                     voiceService.stopSpeaking();
                     setIsSpeaking(false);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-100 text-red-800 font-bold px-3.5 py-2 text-sm"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 text-white font-bold px-3.5 py-2 text-sm"
                 >
                   <VolumeX className="w-4 h-4" />
                   <span>Stop Voice</span>
@@ -248,19 +259,19 @@ export function ScamSimulator({ language, t, onHistoryUpdated }) {
           </div>
 
           {/* Conversation transcript */}
-          <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+          <div className="space-y-3.5 max-h-96 overflow-y-auto pr-1">
             {conversation.map((turn, idx) => {
               const isScammer = turn.role === "assistant";
               return (
                 <div
                   key={idx}
-                  className={`rounded-2xl p-4 text-base sm:text-lg ${
+                  className={`rounded-2xl p-4 sm:p-5 text-base sm:text-lg leading-relaxed ${
                     isScammer
-                      ? "bg-rose-50 border border-rose-200 text-slate-900 mr-4"
-                      : "bg-blue-50 border border-blue-200 text-navy-900 ml-4"
+                      ? "bg-rose-50/90 border border-rose-200 text-slate-900 mr-4 sm:mr-10"
+                      : "bg-blue-50/90 border border-blue-200 text-navy-950 ml-4 sm:ml-10"
                   }`}
                 >
-                  <p className="text-xs font-bold uppercase tracking-wide mb-1 text-slate-500">
+                  <p className="text-xs font-extrabold uppercase tracking-wider mb-1.5 text-slate-500">
                     {isScammer ? "Fictional Scammer Caller" : "Your Response"}
                   </p>
                   <p>{turn.content}</p>
@@ -277,7 +288,7 @@ export function ScamSimulator({ language, t, onHistoryUpdated }) {
               <button
                 type="button"
                 onClick={toggleVoiceReply}
-                className={`inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3.5 font-bold text-base shrink-0 ${
+                className={`inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3.5 font-bold text-base shrink-0 transition-colors ${
                   isListening
                     ? "bg-red-600 text-white"
                     : "bg-navy-900 text-white hover:bg-navy-800"
@@ -301,7 +312,7 @@ export function ScamSimulator({ language, t, onHistoryUpdated }) {
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
                 placeholder={t.simulator.replyPlaceholder}
-                className="flex-1 rounded-2xl border-2 border-slate-200 px-4 py-3.5 text-base"
+                className="flex-1 rounded-2xl border-2 border-slate-200 focus:border-electric-500 px-4 py-3.5 text-base"
               />
 
               <button
@@ -315,17 +326,17 @@ export function ScamSimulator({ language, t, onHistoryUpdated }) {
             </div>
 
             {conversation.some((c) => c.role === "user") && (
-              <div className="pt-2 flex items-center justify-between gap-3">
-                <p className="text-sm text-slate-600">
+              <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-sm sm:text-base text-slate-600">
                   {shouldConclude
-                    ? "Great! Ready to see how you did?"
+                    ? "Great! Ready to see your score and coaching tips?"
                     : "You can reply once more or finish anytime to see your score."}
                 </p>
                 <button
                   type="button"
                   onClick={handleEvaluate}
                   disabled={loading}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold px-6 py-3 text-base shadow-sm"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold px-6 py-3.5 text-base shadow-sm"
                 >
                   <Award className="w-5 h-5" />
                   <span>{loading ? "Evaluating..." : t.simulator.finishBtn}</span>
@@ -337,23 +348,35 @@ export function ScamSimulator({ language, t, onHistoryUpdated }) {
       )}
 
       {evaluation && (
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-8 space-y-6">
+        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-elevated p-6 sm:p-8 space-y-6 animate-fade-up">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
-            <div>
-              <p className="text-sm font-bold uppercase tracking-wide text-electric-600">
+            <div className="space-y-2">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-electric-700">
                 {evaluation.scenario_title}
               </p>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-navy-900">
                 {t.simulator.scoreTitle}: {evaluation.awareness_score}/100
               </h2>
+              <div className="w-56 h-2.5 rounded-full bg-slate-200 overflow-hidden">
+                <div
+                  className={`h-full rounded-full ${
+                    evaluation.awareness_score >= 75
+                      ? "bg-emerald-600"
+                      : evaluation.awareness_score >= 50
+                      ? "bg-amber-500"
+                      : "bg-red-600"
+                  }`}
+                  style={{ width: `${evaluation.awareness_score}%` }}
+                />
+              </div>
             </div>
 
             <button
               type="button"
               onClick={() => speakLine(evaluation.spoken_feedback, evaluation.voice_metadata)}
-              className="inline-flex items-center gap-2 rounded-2xl bg-electric-500 hover:bg-electric-600 text-white font-bold px-5 py-3 text-base"
+              className="inline-flex items-center gap-2 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white font-bold px-5 py-3.5 text-base"
             >
-              <Volume2 className="w-5 h-5" />
+              <Volume2 className="w-5 h-5 text-blue-300" />
               <span>Listen to Feedback</span>
             </button>
           </div>
@@ -384,15 +407,15 @@ export function ScamSimulator({ language, t, onHistoryUpdated }) {
             ))}
           </div>
 
-          <div className="rounded-2xl bg-blue-50 border border-blue-200 p-5 space-y-2">
-            <h3 className="font-bold text-navy-900 text-lg">Best Response Example</h3>
-            <p className="text-base text-slate-900">{evaluation.correct_response}</p>
+          <div className="rounded-2xl bg-blue-50/80 border border-blue-200 p-5 space-y-2">
+            <h3 className="font-extrabold text-navy-900 text-lg">Best Response Example</h3>
+            <p className="text-base text-slate-900 leading-relaxed">{evaluation.correct_response}</p>
           </div>
 
           {evaluation.mistakes_made?.length > 0 && (
             <div>
-              <h3 className="font-bold text-navy-900 text-lg mb-2">Mistakes Made</h3>
-              <ul className="list-disc list-inside space-y-1 text-base text-slate-800">
+              <h3 className="font-extrabold text-navy-900 text-lg mb-2">Mistakes Made</h3>
+              <ul className="list-disc list-inside space-y-1.5 text-base text-slate-800">
                 {evaluation.mistakes_made.map((m, i) => (
                   <li key={i}>{m}</li>
                 ))}
@@ -402,8 +425,8 @@ export function ScamSimulator({ language, t, onHistoryUpdated }) {
 
           {evaluation.warning_signs_missed?.length > 0 && (
             <div>
-              <h3 className="font-bold text-navy-900 text-lg mb-2">Warning Signs to Watch For</h3>
-              <ul className="list-disc list-inside space-y-1 text-base text-slate-800">
+              <h3 className="font-extrabold text-navy-900 text-lg mb-2">Warning Signs to Watch For</h3>
+              <ul className="list-disc list-inside space-y-1.5 text-base text-slate-800">
                 {evaluation.warning_signs_missed.map((w, i) => (
                   <li key={i}>{w}</li>
                 ))}
@@ -411,8 +434,8 @@ export function ScamSimulator({ language, t, onHistoryUpdated }) {
             </div>
           )}
 
-          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-5">
-            <h3 className="font-bold text-navy-900 text-lg mb-1">Key Takeaway</h3>
+          <div className="rounded-2xl bg-surface-subtle/80 border border-slate-200 p-5">
+            <h3 className="font-extrabold text-navy-900 text-lg mb-1">Key Takeaway</h3>
             <p className="text-base text-slate-800 leading-relaxed">
               {evaluation.educational_explanation}
             </p>
